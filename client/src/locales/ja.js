@@ -56,7 +56,10 @@ export default {
       daysDelayed: '遅延日数',
       priority: '優先度',
       unitsShort: '単位不足',
-      days: '日'
+      days: '日',
+      actions: '操作',
+      createPO: '発注書作成',
+      viewPO: '発注書表示'
     },
     topProducts: {
       title: '収益別トップ製品',
@@ -358,6 +361,38 @@ export default {
   },
 
   // Common
+  purchaseOrder: {
+    createTitle: '発注書の作成',
+    viewTitle: '発注書',
+    orderId: '注文ID',
+    sku: 'SKU',
+    itemName: '商品名',
+    shortage: '不足数',
+    units: '単位',
+    supplierName: '仕入先名',
+    quantity: '数量',
+    unitCost: '単価',
+    totalCost: '合計金額',
+    expectedDelivery: '納品予定日',
+    notes: '備考',
+    notesPlaceholder: '仕入先への備考(任意)',
+    poId: '発注書ID',
+    status: 'ステータス',
+    createdDate: '作成日',
+    submit: '発注書を作成',
+    submitting: '作成中...',
+    cancel: 'キャンセル',
+    close: '閉じる',
+    loading: '発注書を読み込み中...',
+    loadError: '発注書の読み込みに失敗しました。',
+    createError: '発注書の作成に失敗しました。',
+    required: 'この項目は必須です',
+    invalidQuantity: '0より大きい整数を入力してください',
+    invalidUnitCost: '0以上の金額を入力してください',
+    statusValues: {
+      Pending: '保留中'
+    }
+  },
   common: {
     loading: '読み込み中...',
     error: 'エラー',
