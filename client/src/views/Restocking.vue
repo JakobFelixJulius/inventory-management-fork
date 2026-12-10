@@ -23,7 +23,8 @@
             :aria-label="t('restocking.budget')"
           />
           <div class="budget-number">
-            <span>{{ currencySymbol }}</span>
+            <!-- Budgets and prices are stored in USD, so the input is always in dollars -->
+            <span>$</span>
             <input
               type="number"
               min="0"
@@ -37,18 +38,18 @@
         </div>
       </div>
 
-      <div class="stats-grid">
+      <div class="stats-grid restock-stats">
         <div class="stat-card">
           <div class="stat-label">{{ t('restocking.budget') }}</div>
-          <div class="stat-value">{{ currencySymbol }}{{ budget.toLocaleString() }}</div>
+          <div class="stat-value">{{ money(budget, 0) }}</div>
         </div>
         <div class="stat-card info">
           <div class="stat-label">{{ t('restocking.allocated') }}</div>
-          <div class="stat-value">{{ currencySymbol }}{{ result.allocated.toLocaleString() }}</div>
+          <div class="stat-value">{{ money(result.allocated) }}</div>
         </div>
         <div class="stat-card success">
           <div class="stat-label">{{ t('restocking.remaining') }}</div>
-          <div class="stat-value">{{ currencySymbol }}{{ result.remaining.toLocaleString() }}</div>
+          <div class="stat-value">{{ money(result.remaining) }}</div>
         </div>
         <div class="stat-card warning">
           <div class="stat-label">{{ t('restocking.itemsRecommended') }}</div>
@@ -99,13 +100,13 @@
                 <td>
                   <span :class="['badge', item.trend]">{{ t(`trends.${item.trend}`) }}</span>
                 </td>
-                <td>{{ item.shortfall.toLocaleString() }}</td>
+                <td>{{ item.shortfall.toLocaleString('en-US') }}</td>
                 <td>
-                  <strong>{{ item.quantity.toLocaleString() }}</strong>
+                  <strong>{{ item.quantity.toLocaleString('en-US') }}</strong>
                   <span v-if="item.partial" class="badge warning partial-badge">{{ t('restocking.partial') }}</span>
                 </td>
-                <td>{{ currencySymbol }}{{ item.unit_cost.toLocaleString() }}</td>
-                <td><strong>{{ currencySymbol }}{{ item.line_total.toLocaleString() }}</strong></td>
+                <td>{{ money(item.unit_cost) }}</td>
+                <td><strong>{{ money(item.line_total) }}</strong></td>
                 <td>{{ t('restocking.days', { count: item.lead_time_days }) }}</td>
               </tr>
             </tbody>
@@ -121,9 +122,12 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { api } from '../api'
 import { useI18n } from '../composables/useI18n'
 import { recommend, totalShortfallCost } from '../composables/useRestockRecommendations'
+import { formatCurrencyWithDecimals } from '../utils/currency'
 
 const { t, currentCurrency, translateProductName } = useI18n()
-const currencySymbol = computed(() => (currentCurrency.value === 'JPY' ? '¥' : '$'))
+// Format with a fixed locale so separators don't follow the browser's language
+// (de-DE showed "$2.143,8"), and convert to yen when the UI is in Japanese.
+const money = (amount, decimals = 2) => formatCurrencyWithDecimals(amount, currentCurrency.value, decimals)
 
 const loading = ref(true)
 const error = ref(null)
@@ -279,5 +283,23 @@ onMounted(loadForecasts)
 
 .partial-badge {
   margin-left: 0.5rem;
+}
+
+/* Four cards: the global auto-fit grid splits them 3 + 1 at mid widths,
+   so use 4 columns, then 2, then 1 */
+.restock-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1100px) {
+  .restock-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .restock-stats {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

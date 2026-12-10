@@ -39,5 +39,9 @@ purchase_orders = load_json_file('purchase_orders.json')
 # the list starts empty and is lost whenever the server restarts.
 restocking_orders = []
 
+# Tasks created from the "My Tasks" modal. In memory only, like restocking_orders.
+# The user's built-in sample tasks live in the client (useAuth.js), not here.
+tasks = []
+
 # All data is now loaded from JSON files in the data/ directory
 # This allows for easier maintenance and updates of the sample data
